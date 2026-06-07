@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Europe Low-Digital Markets · Web Design Opportunity Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181b22;
+    --border: #232730;
+    --accent: #e8c547;
+    --accent2: #4ecdc4;
+    --accent3: #ff6b6b;
+    --text: #e8eaf0;
+    --text-muted: #7a8098;
+    --green: #5cb85c;
+    --orange: #f0a500;
+    --red: #e05252;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 48px 40px 36px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(232,197,71,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(28px, 4vw, 52px);
+    line-height: 1.1;
+    font-weight: 400;
+    margin-bottom: 12px;
+  }
+  .header h1 em {
+    color: var(--accent);
+    font-style: italic;
+  }
+  .header-sub {
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 400;
+    max-width: 600px;
+    line-height: 1.6;
+  }
+  .header-stats {
+    display: flex;
+    gap: 40px;
+    margin-top: 32px;
+    flex-wrap: wrap;
+  }
+  .hstat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .hstat-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    color: var(--accent);
+  }
+  .hstat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* FILTERS */
+  .filters {
+    padding: 20px 40px;
+    display: flex;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .filter-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-right: 4px;
+  }
+  .filter-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* LEGEND */
+  .legend {
+    padding: 14px 40px;
+    display: flex;
+    gap: 24px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    padding: 0;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--bg);
+    padding: 28px 28px 24px;
+    position: relative;
+    transition: background 0.2s;
+    cursor: default;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .card:hover { background: var(--surface); }
+  .card.hidden { display: none; }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .card-country {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .card-flag {
+    font-size: 28px;
+    line-height: 1;
+  }
+  .card-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1;
+    margin-top: 6px;
+  }
+  .card-region {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .card-priority {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+  .priority-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 4px 8px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .priority-badge.hot {
+    background: rgba(232,197,71,0.15);
+    color: var(--accent);
+    border: 1px solid rgba(232,197,71,0.3);
+  }
+  .priority-badge.warm {
+    background: rgba(240,165,0,0.12);
+    color: var(--orange);
+    border: 1px solid rgba(240,165,0,0.3);
+  }
+  .priority-badge.explore {
+    background: rgba(78,205,196,0.1);
+    color: var(--accent2);
+    border: 1px solid rgba(78,205,196,0.25);
+  }
+
+  /* SCORE BAR */
+  .scores {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .score-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .score-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    width: 80px;
+    flex-shrink: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .score-bar-wrap {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.6s ease;
+  }
+  .score-bar-fill.english { background: var(--accent2); }
+  .score-bar-fill.digital-gap { background: var(--accent); }
+  .score-bar-fill.sme { background: var(--accent3); }
+  .score-bar-fill.competition { background: #9d6eff; }
+  .score-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    width: 36px;
+    text-align: right;
+    color: var(--text);
+  }
+
+  /* DATA PILLS */
+  .data-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 4px 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+  .pill span:first-child {
+    color: var(--text-muted);
+  }
+  .pill span:last-child {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* PAYMENT ROW */
+  .payment-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .pay-chip {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.5px;
+  }
+  .pay-chip.yes {
+    background: rgba(92,184,92,0.12);
+    color: var(--green);
+    border: 1px solid rgba(92,184,92,0.25);
+  }
+  .pay-chip.partial {
+    background: rgba(240,165,0,0.1);
+    color: var(--orange);
+    border: 1px solid rgba(240,165,0,0.2);
+  }
+  .pay-chip.no {
+    background: rgba(224,82,82,0.1);
+    color: var(--red);
+    border: 1px solid rgba(224,82,82,0.2);
+  }
+
+  /* OUTREACH BLOCK */
+  .outreach-block {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 10px 12px;
+    border-radius: 0 4px 4px 0;
+  }
+  .outreach-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 5px;
+  }
+  .outreach-text {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    font-weight: 400;
+  }
+
+  /* OPPORTUNITY NOTE */
+  .opp-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.55;
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+  }
+  .opp-note strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* SORT BAR */
+  .sort-bar {
+    padding: 12px 40px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .sort-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .sort-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 4px 12px;
+    border-radius: 3px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .sort-btn:hover, .sort-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* FOOTER */
+  .footer {
+    padding: 24px 40px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: gap;
+    gap: 12px;
+  }
+  .footer-note {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+  .footer-sources {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    text-align: right;
+    line-height: 1.8;
+  }
+
+  @media (max-width: 600px) {
+    .header, .filters, .sort-bar, .legend { padding-left: 20px; padding-right: 20px; }
+    .header h1 { font-size: 26px; }
+    .header-stats { gap: 20px; }
+    .grid { grid-template-columns: 1fr; }
+    .footer { flex-direction: column; }
+    .footer-sources { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-tag">// Emmanuel · Market Research · 2025–2026</div>
+  <h1>Europe's <em>Untapped</em> Web Design Markets</h1>
+  <p class="header-sub">Countries with high English proficiency but low SME digital development — your prime outreach targets on the continent. Data sourced from Eurostat, EF EPI 2025, EC Digital Decade Reports, and World Bank.</p>
+  <div class="header-stats">
+    <div class="hstat">
+      <span class="hstat-val">10</span>
+      <span class="hstat-label">Target Countries</span>
+    </div>
+    <div class="hstat">
+      <span class="hstat-val">~26%</span>
+      <span class="hstat-label">Avg SME Digitisation (BG/RO)</span>
+    </div>
+    <div class="hstat">
+      <span class="hstat-val">EU avg</span>
+      <span class="hstat-label">42.88% SME Digital Index</span>
+    </div>
+    <div class="hstat">
+      <span class="hstat-val">€EUR</span>
+      <span class="hstat-label">Payment Currency</span>
+    </div>
+  </div>
+</div>
+
+<div class="filters">
+  <span class="filter-label">Filter:</span>
+  <button class="filter-btn active" onclick="filterCards('all', this)">All (10)</button>
+  <button class="filter-btn" onclick="filterCards('hot', this)">🔥 Hot Priority</button>
+  <button class="filter-btn" onclick="filterCards('warm', this)">🌤 Warm</button>
+  <button class="filter-btn" onclick="filterCards('explore', this)">🔭 Explore</button>
+  <button class="filter-btn" onclick="filterCards('eu', this)">EU Members</button>
+  <button class="filter-btn" onclick="filterCards('balkan', this)">Balkans</button>
+</div>
+
+<div class="sort-bar">
+  <span class="sort-label">Sort by:</span>
+  <button class="sort-btn active" onclick="sortCards('default', this)">Default</button>
+  <button class="sort-btn" onclick="sortCards('english', this)">English Score</button>
+  <button class="sort-btn" onclick="sortCards('digital', this)">Digital Gap</button>
+  <button class="sort-btn" onclick="sortCards('competition', this)">Competition ↑</button>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--accent2)"></div>English Proficiency</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>Digital Gap (higher = bigger opportunity)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--accent3)"></div>SME Density</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#9d6eff"></div>Low Competition (higher = easier to enter)</div>
+</div>
+
+<div class="grid" id="grid">
+
+  <!-- ROMANIA -->
+  <div class="card" data-priority="hot" data-region="eu,balkan" data-english="93" data-digital="74" data-competition="78" data-default="1">
+    <div class="card-header">
+      <div class="card-country">
+        <div class="card-flag">🇷🇴</div>
+        <div class="card-name">Romania</div>
+        <div class="card-region">EU Member · Southeast Europe</div>
+      </div>
+      <div class="card-priority">
+        <span class="priority-badge hot">🔥 Hot</span>
+      </div>
+    </div>
+    <div class="scores">
+      <div class="score-row">
+        <span class="score-label">English</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill english" style="width:93%"></div></div>
+        <span class="score-val">EPI #12</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Digital Gap</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill digital-gap" style="width:74%"></div></div>
+        <span class="score-val">74/100</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">SME Density</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill sme" style="width:80%"></div></div>
+        <span class="score-val">~800K</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Low Comp.</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill competition" style="width:78%"></div></div>
+        <span class="score-val">High</span>
+      </div>
+    </div>
+    <div class="data-pills">
+      <div class="pill"><span>SME Digital Index</span><span>26.43%</span></div>
+      <div class="pill"><span>E-sales share</span><span>12% (low)</span></div>
+      <div class="pill"><span>Social media use</span><span>41% of SMEs</span></div>
+      <div class="pill"><span>EU Status</span><span>Full member</span></div>
+      <div class="pill"><span>Currency</span><span>RON / EUR</span></div>
+    </div>
+    <div>
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Payment Infrastructure</div>
+      <div class="payment-row">
+        <span class="pay-chip yes">✓ Wise</span>
+        <span class="pay-chip yes">✓ Payoneer</span>
+        <span class="pay-chip yes">✓ SEPA Bank</span>
+        <span class="pay-chip yes">✓ Stripe</span>
+      </div>
+    </div>
+    <div class="outreach-block">
+      <div class="outreach-title">// English Outreach Angle</div>
+      <div class="outreach-text">Romanians rank #12 globally in English — one of the highest in Eastern Europe. Young business owners are very comfortable with English emails. Lead with results, use a friendly direct tone. Avoid corporate fluff — they respond better to "Here's what I built for a bakery like yours" than formal pitches.</div>
+    </div>
+    <div class="opp-note">Romania <strong>ranks last in the EU for basic digital skills</strong> and last for SME digitisation at 26.43% — nearly half the EU average. The EU Commission flags it as a persistent structural lag. The country has ~800K SMEs, most outside Bucharest with near-zero web presence. Huge untapped pool.</div>
+  </div>
+
+  <!-- BULGARIA -->
+  <div class="card" data-priority="hot" data-region="eu,balkan" data-english="86" data-digital="74" data-competition="80" data-default="2">
+    <div class="card-header">
+      <div class="card-country">
+        <div class="card-flag">🇧🇬</div>
+        <div class="card-name">Bulgaria</div>
+        <div class="card-region">EU Member · Southeast Europe</div>
+      </div>
+      <div class="card-priority">
+        <span class="priority-badge hot">🔥 Hot</span>
+      </div>
+    </div>
+    <div class="scores">
+      <div class="score-row">
+        <span class="score-label">English</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill english" style="width:86%"></div></div>
+        <span class="score-val">EPI #18</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Digital Gap</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill digital-gap" style="width:74%"></div></div>
+        <span class="score-val">74/100</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">SME Density</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill sme" style="width:62%"></div></div>
+        <span class="score-val">~350K</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Low Comp.</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill competition" style="width:80%"></div></div>
+        <span class="score-val">High</span>
+      </div>
+    </div>
+    <div class="data-pills">
+      <div class="pill"><span>SME Digital Index</span><span>26.58%</span></div>
+      <div class="pill"><span>Basic digital skills</span><span>35.5%</span></div>
+      <div class="pill"><span>Social media use</span><span>38% of SMEs</span></div>
+      <div class="pill"><span>E-sales share</span><span>8% (lowest EU)</span></div>
+      <div class="pill"><span>Cloud adoption</span><span>14.2%</span></div>
+    </div>
+    <div>
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Payment Infrastructure</div>
+      <div class="payment-row">
+        <span class="pay-chip yes">✓ Wise</span>
+        <span class="pay-chip yes">✓ Payoneer</span>
+        <span class="pay-chip yes">✓ SEPA Bank</span>
+        <span class="pay-chip yes">✓ Stripe</span>
+      </div>
+    </div>
+    <div class="outreach-block">
+      <div class="outreach-title">// English Outreach Angle</div>
+      <div class="outreach-text">Bulgaria ranks #18 globally in English (2025 EF EPI). Younger Bulgarians — especially business owners under 40 — are very fluent. Sofia has a growing tech sector so digital awareness exists, but outside the capital it drops sharply. Target restaurants, salons, tour operators, and local retail outside Sofia for maximum gap.</div>
+    </div>
+    <div class="opp-note">Bulgaria has the <strong>lowest e-sales share in the EU at just 8%</strong> and only 50% of SMEs have even basic digital intensity. The EC's 2025 Digital Decade report directly flags SME digital uptake as a critical weakness. Only 14.2% of enterprises have moved to cloud — massive room for basic web presence services.</div>
+  </div>
+
+  <!-- SERBIA -->
+  <div class="card" data-priority="hot" data-region="balkan" data-english="81" data-digital="72" data-competition="82" data-default="3">
+    <div class="card-header">
+      <div class="card-country">
+        <div class="card-flag">🇷🇸</div>
+        <div class="card-name">Serbia</div>
+        <div class="card-region">EU Candidate · Western Balkans</div>
+      </div>
+      <div class="card-priority">
+        <span class="priority-badge hot">🔥 Hot</span>
+      </div>
+    </div>
+    <div class="scores">
+      <div class="score-row">
+        <span class="score-label">English</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill english" style="width:81%"></div></div>
+        <span class="score-val">EPI #24</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Digital Gap</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill digital-gap" style="width:72%"></div></div>
+        <span class="score-val">72/100</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">SME Density</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill sme" style="width:70%"></div></div>
+        <span class="score-val">~400K</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Low Comp.</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill competition" style="width:82%"></div></div>
+        <span class="score-val">Very High</span>
+      </div>
+    </div>
+    <div class="data-pills">
+      <div class="pill"><span>GDP/capita</span><span>~50% EU avg</span></div>
+      <div class="pill"><span>Digital rank</span><span>Balkans #1</span></div>
+      <div class="pill"><span>5G</span><span>Not yet live</span></div>
+      <div class="pill"><span>SEPA</span><span>Banks joining 2025</span></div>
+      <div class="pill"><span>EU Status</span><span>Candidate</span></div>
+    </div>
+    <div>
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Payment Infrastructure</div>
+      <div class="payment-row">
+        <span class="pay-chip partial">~ Wise (not for locals)</span>
+        <span class="pay-chip yes">✓ Payoneer</span>
+        <span class="pay-chip partial">~ Bank Wire (USD/EUR)</span>
+        <span class="pay-chip yes">✓ Crypto</span>
+      </div>
+    </div>
+    <div class="outreach-block">
+      <div class="outreach-title">// English Outreach Angle</div>
+      <div class="outreach-text">Serbia has one of the highest English proficiency rates outside the EU — especially under 40. Business owners in Belgrade and Novi Sad are very receptive to English outreach. Mention "website that works like a European business" — EU aspiration is a strong emotional hook. Short, direct messages outperform long ones here.</div>
+    </div>
+    <div class="opp-note">Serbia ranks highest in the Balkans digitally but still has a <strong>massive SME website gap</strong> — most local businesses (restaurants, clinics, repair shops) have zero web presence. Banks joining SEPA in 2025 makes payment collection easier going forward. Strong candidate given your Slovakia experience.</div>
+  </div>
+
+  <!-- KOSOVO -->
+  <div class="card" data-priority="hot" data-region="balkan" data-english="84" data-digital="82" data-competition="90" data-default="4">
+    <div class="card-header">
+      <div class="card-country">
+        <div class="card-flag">🇽🇰</div>
+        <div class="card-name">Kosovo</div>
+        <div class="card-region">EU Candidate · Western Balkans</div>
+      </div>
+      <div class="card-priority">
+        <span class="priority-badge hot">🔥 Hot</span>
+      </div>
+    </div>
+    <div class="scores">
+      <div class="score-row">
+        <span class="score-label">English</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill english" style="width:84%"></div></div>
+        <span class="score-val">Very High</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Digital Gap</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill digital-gap" style="width:82%"></div></div>
+        <span class="score-val">82/100</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">SME Density</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill sme" style="width:40%"></div></div>
+        <span class="score-val">~80K</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Low Comp.</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill competition" style="width:90%"></div></div>
+        <span class="score-val">Extreme</span>
+      </div>
+    </div>
+    <div class="data-pills">
+      <div class="pill"><span>GDP/capita</span><span>~30% EU avg</span></div>
+      <div class="pill"><span>US cultural influence</span><span>Very strong</span></div>
+      <div class="pill"><span>Youth English</span><span>Near native</span></div>
+      <div class="pill"><span>Agency competition</span><span>Very thin</span></div>
+      <div class="pill"><span>MPAY joined</span><span>2025</span></div>
+    </div>
+    <div>
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Payment Infrastructure</div>
+      <div class="payment-row">
+        <span class="pay-chip yes">✓ Payoneer</span>
+        <span class="pay-chip yes">✓ Bank Wire (EUR)</span>
+        <span class="pay-chip partial">~ Wise (limited)</span>
+        <span class="pay-chip yes">✓ MPAY (2025)</span>
+      </div>
+    </div>
+    <div class="outreach-block">
+      <div class="outreach-title">// English Outreach Angle</div>
+      <div class="outreach-text">Kosovo has uniquely high English proficiency due to heavy American and UK diaspora influence — many business owners have family in the US or UK. English outreach feels natural, not foreign. Use a very informal, friendly tone. Show demo sites upfront — visual proof works extremely well here. Price in EUR, they'll appreciate it.</div>
+    </div>
+    <div class="opp-note">Kosovo is the <strong>hidden gem of this list.</strong> English is near-native for under-35 business owners, the local web agency scene is almost nonexistent, and the country uses EUR already. Payoneer is fully supported. Low GDP means price sensitivity, but also means even a $300–$500 website is seen as high-value.</div>
+  </div>
+
+  <!-- ALBANIA -->
+  <div class="card" data-priority="warm" data-region="balkan" data-english="77" data-digital="76" data-competition="85" data-default="5">
+    <div class="card-header">
+      <div class="card-country">
+        <div class="card-flag">🇦🇱</div>
+        <div class="card-name">Albania</div>
+        <div class="card-region">EU Candidate · Western Balkans</div>
+      </div>
+      <div class="card-priority">
+        <span class="priority-badge warm">🌤 Warm</span>
+      </div>
+    </div>
+    <div class="scores">
+      <div class="score-row">
+        <span class="score-label">English</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill english" style="width:77%"></div></div>
+        <span class="score-val">EPI #29</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Digital Gap</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill digital-gap" style="width:76%"></div></div>
+        <span class="score-val">76/100</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">SME Density</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill sme" style="width:38%"></div></div>
+        <span class="score-val">~100K</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Low Comp.</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill competition" style="width:85%"></div></div>
+        <span class="score-val">Very High</span>
+      </div>
+    </div>
+    <div class="data-pills">
+      <div class="pill"><span>5G</span><span>Launched late 2024</span></div>
+      <div class="pill"><span>Internet penetration</span><span>Growing fast</span></div>
+      <div class="pill"><span>Tourism SMEs</span><span>High density</span></div>
+      <div class="pill"><span>SEPA joined</span><span>Oct 2025</span></div>
+    </div>
+    <div>
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Payment Infrastructure</div>
+      <div class="payment-row">
+        <span class="pay-chip yes">✓ Payoneer</span>
+        <span class="pay-chip yes">✓ Bank Wire</span>
+        <span class="pay-chip yes">✓ MPAY (2025)</span>
+        <span class="pay-chip partial">~ Wise (limited)</span>
+      </div>
+    </div>
+    <div class="outreach-block">
+      <div class="outreach-title">// English Outreach Angle</div>
+      <div class="outreach-text">English is growing rapidly especially among younger Albanians. Tourism is booming (Albania becoming a hot travel destination) — target hotels, restaurants, tour agencies, and coastal businesses where English-speaking tourists are already driving demand. Mentioning "attract international customers" is a powerful hook.</div>
+    </div>
+    <div class="opp-note">Albania launched 5G in late 2024 and joined SEPA in October 2025 — the infrastructure is catching up. <strong>Tourism SMEs are a goldmine</strong>: Albania is one of Europe's fastest-growing travel destinations and most small hospitality businesses have no website or a broken one. Great niche targeting opportunity.</div>
+  </div>
+
+  <!-- BOSNIA & HERZEGOVINA -->
+  <div class="card" data-priority="warm" data-region="balkan" data-english="76" data-digital="78" data-competition="87" data-default="6">
+    <div class="card-header">
+      <div class="card-country">
+        <div class="card-flag">🇧🇦</div>
+        <div class="card-name">Bosnia & Herzegovina</div>
+        <div class="card-region">EU Candidate · Western Balkans</div>
+      </div>
+      <div class="card-priority">
+        <span class="priority-badge warm">🌤 Warm</span>
+      </div>
+    </div>
+    <div class="scores">
+      <div class="score-row">
+        <span class="score-label">English</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill english" style="width:76%"></div></div>
+        <span class="score-val">EPI #21</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Digital Gap</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill digital-gap" style="width:78%"></div></div>
+        <span class="score-val">78/100</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">SME Density</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill sme" style="width:42%"></div></div>
+        <span class="score-val">~110K</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Low Comp.</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill competition" style="width:87%"></div></div>
+        <span class="score-val">Very High</span>
+      </div>
+    </div>
+    <div class="data-pills">
+      <div class="pill"><span>E-commerce growth</span><span>+117% (2024)</span></div>
+      <div class="pill"><span>Internet penetration</span><span>87%</span></div>
+      <div class="pill"><span>Digital payments growth</span><span>+29pp last decade</span></div>
+      <div class="pill"><span>5G</span><span>Not yet launched</span></div>
+    </div>
+    <div>
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Payment Infrastructure</div>
+      <div class="payment-row">
+        <span class="pay-chip yes">✓ Payoneer</span>
+        <span class="pay-chip yes">✓ Bank Wire</span>
+        <span class="pay-chip partial">~ Wise (limited)</span>
+        <span class="pay-chip yes">✓ Bamcard/KVIKO</span>
+      </div>
+    </div>
+    <div class="outreach-block">
+      <div class="outreach-title">// English Outreach Angle</div>
+      <div class="outreach-text">Bosnia has moderate English proficiency — functional for most business owners. E-commerce growing at 117% in 2024 signals rapid digital appetite awakening. Lead with "your competitors are going online — here's how to not get left behind." The urgency angle works well in markets just waking up to digital.</div>
+    </div>
+    <div class="opp-note">Bosnia's e-commerce grew <strong>117% in 2024</strong> — the fastest in Europe — largely because it was starting from almost zero. This signals a market on the cusp of digital adoption. Business owners who aren't online yet are beginning to feel the pressure. Ideal timing to pitch. 5G not yet launched means basic web presence is the current ceiling, which is exactly what you sell.</div>
+  </div>
+
+  <!-- NORTH MACEDONIA -->
+  <div class="card" data-priority="warm" data-region="balkan" data-english="75" data-digital="75" data-competition="88" data-default="7">
+    <div class="card-header">
+      <div class="card-country">
+        <div class="card-flag">🇲🇰</div>
+        <div class="card-name">North Macedonia</div>
+        <div class="card-region">EU Candidate · Western Balkans</div>
+      </div>
+      <div class="card-priority">
+        <span class="priority-badge warm">🌤 Warm</span>
+      </div>
+    </div>
+    <div class="scores">
+      <div class="score-row">
+        <span class="score-label">English</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill english" style="width:75%"></div></div>
+        <span class="score-val">EPI #17</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Digital Gap</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill digital-gap" style="width:75%"></div></div>
+        <span class="score-val">75/100</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">SME Density</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill sme" style="width:36%"></div></div>
+        <span class="score-val">~75K</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Low Comp.</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill competition" style="width:88%"></div></div>
+        <span class="score-val">Extreme</span>
+      </div>
+    </div>
+    <div class="data-pills">
+      <div class="pill"><span>E-commerce growth</span><span>+15% (2024)</span></div>
+      <div class="pill"><span>SEPA joined</span><span>Oct 2025</span></div>
+      <div class="pill"><span>EU candidacy</span><span>Active</span></div>
+      <div class="pill"><span>Population</span><span>~1.8M</span></div>
+    </div>
+    <div>
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Payment Infrastructure</div>
+      <div class="payment-row">
+        <span class="pay-chip yes">✓ Payoneer</span>
+        <span class="pay-chip yes">✓ Bank Wire</span>
+        <span class="pay-chip yes">✓ SEPA (Oct 2025)</span>
+        <span class="pay-chip partial">~ Wise (limited)</span>
+      </div>
+    </div>
+    <div class="outreach-block">
+      <div class="outreach-title">// English Outreach Angle</div>
+      <div class="outreach-text">Surprisingly high English for its size — North Macedonia ranks #17 globally. It's a small country (~1.8M people) but very EU-aspirational. Business owners respond well to messaging around "looking professional to European clients." Skopje hospitality and retail are prime targets.</div>
+    </div>
+    <div class="opp-note">Small market but <strong>almost zero web agency competition</strong>. Joined SEPA in October 2025, making payments much cleaner. E-commerce growing 15% in 2024. Best approached as a test market — lower volume but easy wins. Pair with Serbia outreach for efficiency since the languages and culture are close.</div>
+  </div>
+
+  <!-- MONTENEGRO -->
+  <div class="card" data-priority="warm" data-region="balkan" data-english="74" data-digital="73" data-competition="84" data-default="8">
+    <div class="card-header">
+      <div class="card-country">
+        <div class="card-flag">🇲🇪</div>
+        <div class="card-name">Montenegro</div>
+        <div class="card-region">EU Candidate · Western Balkans</div>
+      </div>
+      <div class="card-priority">
+        <span class="priority-badge warm">🌤 Warm</span>
+      </div>
+    </div>
+    <div class="scores">
+      <div class="score-row">
+        <span class="score-label">English</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill english" style="width:74%"></div></div>
+        <span class="score-val">Moderate+</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Digital Gap</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill digital-gap" style="width:73%"></div></div>
+        <span class="score-val">73/100</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">SME Density</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill sme" style="width:28%"></div></div>
+        <span class="score-val">~35K</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Low Comp.</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill competition" style="width:84%"></div></div>
+        <span class="score-val">Very High</span>
+      </div>
+    </div>
+    <div class="data-pills">
+      <div class="pill"><span>Currency</span><span>EUR (already)</span></div>
+      <div class="pill"><span>SEPA joined</span><span>Oct 2025</span></div>
+      <div class="pill"><span>Tourism GDP share</span><span>Very high</span></div>
+      <div class="pill"><span>GDP/capita</span><span>~50% EU avg</span></div>
+    </div>
+    <div>
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Payment Infrastructure</div>
+      <div class="payment-row">
+        <span class="pay-chip yes">✓ Payoneer</span>
+        <span class="pay-chip yes">✓ EUR Bank Wire</span>
+        <span class="pay-chip yes">✓ SEPA (Oct 2025)</span>
+        <span class="pay-chip partial">~ Wise (limited)</span>
+      </div>
+    </div>
+    <div class="outreach-block">
+      <div class="outreach-title">// English Outreach Angle</div>
+      <div class="outreach-text">Montenegro already uses EUR and is a major tourism destination — many business owners deal with international clients daily and speak functional English. Target: coastal restaurants, boutique hotels, boat tour operators, wine producers. The hook: "Your guests are searching for you in English — are you showing up?"</div>
+    </div>
+    <div class="opp-note">Montenegro uses EUR natively and joined SEPA in October 2025 — <strong>payments are as clean as any EU country</strong>. The tourism sector is massive relative to the economy, and hospitality businesses desperately need professional websites to attract international bookings. Small total market but very high conversion potential per pitch.</div>
+  </div>
+
+  <!-- MOLDOVA -->
+  <div class="card" data-priority="explore" data-region="" data-english="69" data-digital="85" data-competition="92" data-default="9">
+    <div class="card-header">
+      <div class="card-country">
+        <div class="card-flag">🇲🇩</div>
+        <div class="card-name">Moldova</div>
+        <div class="card-region">EU Candidate · Eastern Europe</div>
+      </div>
+      <div class="card-priority">
+        <span class="priority-badge explore">🔭 Explore</span>
+      </div>
+    </div>
+    <div class="scores">
+      <div class="score-row">
+        <span class="score-label">English</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill english" style="width:69%"></div></div>
+        <span class="score-val">EPI #43</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Digital Gap</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill digital-gap" style="width:85%"></div></div>
+        <span class="score-val">85/100</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">SME Density</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill sme" style="width:25%"></div></div>
+        <span class="score-val">~50K</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Low Comp.</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill competition" style="width:92%"></div></div>
+        <span class="score-val">Extreme</span>
+      </div>
+    </div>
+    <div class="data-pills">
+      <div class="pill"><span>Internet penetration</span><span>64% (lowest EU)</span></div>
+      <div class="pill"><span>SEPA joined</span><span>Oct 2025</span></div>
+      <div class="pill"><span>GDP/capita</span><span>~29% EU avg</span></div>
+      <div class="pill"><span>EU candidacy</span><span>Active</span></div>
+    </div>
+    <div>
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Payment Infrastructure</div>
+      <div class="payment-row">
+        <span class="pay-chip yes">✓ Payoneer</span>
+        <span class="pay-chip yes">✓ SEPA (Oct 2025)</span>
+        <span class="pay-chip yes">✓ Bank Wire</span>
+        <span class="pay-chip partial">~ Wise (limited)</span>
+      </div>
+    </div>
+    <div class="outreach-block">
+      <div class="outreach-title">// English Outreach Angle</div>
+      <div class="outreach-text">English is growing but primary business languages are Romanian and Russian. Best angle: target the younger, EU-facing business class (under 35) who are explicitly building toward European markets. Lead in English but be prepared to follow up via a simple translation if needed. "Building for Europe" is a compelling hook given EU candidacy excitement.</div>
+    </div>
+    <div class="opp-note">Moldova has the <strong>lowest internet penetration in Europe at 64%</strong> — which is why it's "Explore" not "Hot." The market is there but infrastructure limits scale. That said, SEPA joined in Oct 2025 and EU candidacy is creating real digital urgency. Best treated as a secondary market — test with a few targeted pitches before committing time.</div>
+  </div>
+
+  <!-- UKRAINE -->
+  <div class="card" data-priority="explore" data-region="" data-english="71" data-digital="70" data-competition="65" data-default="10">
+    <div class="card-header">
+      <div class="card-country">
+        <div class="card-flag">🇺🇦</div>
+        <div class="card-name">Ukraine</div>
+        <div class="card-region">EU Candidate · Eastern Europe</div>
+      </div>
+      <div class="card-priority">
+        <span class="priority-badge explore">🔭 Explore</span>
+      </div>
+    </div>
+    <div class="scores">
+      <div class="score-row">
+        <span class="score-label">English</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill english" style="width:71%"></div></div>
+        <span class="score-val">EPI #45</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Digital Gap</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill digital-gap" style="width:70%"></div></div>
+        <span class="score-val">70/100</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">SME Density</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill sme" style="width:72%"></div></div>
+        <span class="score-val">~300K active</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Low Comp.</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill competition" style="width:65%"></div></div>
+        <span class="score-val">Medium</span>
+      </div>
+    </div>
+    <div class="data-pills">
+      <div class="pill"><span>Internet penetration</span><span>79%</span></div>
+      <div class="pill"><span>E-commerce growth</span><span>+92% (2024)</span></div>
+      <div class="pill"><span>Risk</span><span>Active conflict</span></div>
+      <div class="pill"><span>Tech talent</span><span>Very strong</span></div>
+      <div class="pill"><span>EU candidacy</span><span>Active</span></div>
+    </div>
+    <div>
+      <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Payment Infrastructure</div>
+      <div class="payment-row">
+        <span class="pay-chip yes">✓ Payoneer</span>
+        <span class="pay-chip yes">✓ Bank Wire</span>
+        <span class="pay-chip partial">~ Wise (limited)</span>
+        <span class="pay-chip partial">~ Crypto (common)</span>
+      </div>
+    </div>
+    <div class="outreach-block">
+      <div class="outreach-title">// English Outreach Angle</div>
+      <div class="outreach-text">Ukraine has a large educated business class with solid English — especially in Kyiv, Lviv, and Odesa. E-commerce grew 92% in 2024 as businesses scramble to survive via online channels. If targeting Ukraine, focus on businesses with EU/international ambitions. Be sensitive to context — keep outreach practical and results-focused, skip any pleasantries about "exciting times."</div>
+    </div>
+    <div class="opp-note">Ukraine is marked "Explore" because of <strong>active conflict risk</strong>, not lack of opportunity — the digital gap is real and e-commerce is booming (+92% in 2024) as businesses adapt. The tech sector is resilient and internationally connected. Best approached as a longer-term or diaspora-targeting market. Could work well if you target Ukrainian businesses operating in Poland or Germany.</div>
+  </div>
+
+</div><!-- end grid -->
+
+<div class="footer">
+  <div class="footer-note">
+    Research compiled for Emmanuel · Web Design Market Expansion · Europe Focus<br>
+    Digital gap scores are composite estimates based on SME digital index, e-sales share, and digital skills data.<br>
+    EF EPI ranks are from the EF English Proficiency Index 2025 edition (123 countries).
+  </div>
+  <div class="footer-sources">
+    Sources: Eurostat Digitalisation 2025 · EC Digital Decade Country Reports 2025<br>
+    EF EPI 2025 · World Bank Western Balkans Report Fall 2025<br>
+    Webidoo SME Digital Growth Index 2025 · Payoneer country availability · European E-commerce Report 2025
+  </div>
+</div>
+
+<script>
+  function filterCards(type, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.card').forEach(card => {
+      if (type === 'all') { card.classList.remove('hidden'); return; }
+      if (type === 'hot') { card.classList.toggle('hidden', card.dataset.priority !== 'hot'); return; }
+      if (type === 'warm') { card.classList.toggle('hidden', card.dataset.priority !== 'warm'); return; }
+      if (type === 'explore') { card.classList.toggle('hidden', card.dataset.priority !== 'explore'); return; }
+      if (type === 'eu') { card.classList.toggle('hidden', !card.dataset.region.includes('eu')); return; }
+      if (type === 'balkan') { card.classList.toggle('hidden', !card.dataset.region.includes('balkan')); return; }
+    });
+  }
+
+  function sortCards(type, btn) {
+    document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const grid = document.getElementById('grid');
+    const cards = [...grid.querySelectorAll('.card')];
+    if (type === 'default') {
+      cards.sort((a,b) => +a.dataset.default - +b.dataset.default);
+    } else if (type === 'english') {
+      cards.sort((a,b) => +b.dataset.english - +a.dataset.english);
+    } else if (type === 'digital') {
+      cards.sort((a,b) => +b.dataset.digital - +a.dataset.digital);
+    } else if (type === 'competition') {
+      cards.sort((a,b) => +b.dataset.competition - +a.dataset.competition);
+    }
+    cards.forEach(c => grid.appendChild(c));
+  }
+</script>
+</body>
+</html>
